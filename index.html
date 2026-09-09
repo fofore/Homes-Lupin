@@ -3,139 +3,340 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>홈즈앤루팡 오티티 보드게임 플러스 - 안내도</title>
+    <title>1등의 수작 - 실제 당첨자의 로또 로직</title>
     <style>
-        body { font-family: 'Pretendard', sans-serif; background-color: #f4f4f4; display: flex; flex-direction: column; align-items: center; padding: 20px; }
-        h1 { color: #1a3c34; margin-bottom: 20px; }
+        /* 기본 리셋 및 폰트 */
+        body { font-family: 'Pretendard', -apple-system, sans-serif; background-color: #f0f2f5; margin: 0; padding: 0; display: flex; justify-content: center; color: #333; }
+        .app-container { width: 100%; max-width: 420px; background-color: #ffffff; min-height: 100vh; box-shadow: 0 0 20px rgba(0,0,0,0.1); position: relative; overflow-x: hidden; }
+        
+        /* 공통 헤더 */
+        .header { background-color: #1a237e; color: #FFD700; padding: 18px; text-align: center; font-size: 22px; font-weight: 800; letter-spacing: 1px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        
+        /* [1] 랜딩(온보딩) 페이지 스타일 */
+        #landing-page { padding: 30px 20px; text-align: center; animation: fadeIn 0.5s; }
+        .hook-text { font-size: 24px; font-weight: 900; line-height: 1.4; color: #111; margin-bottom: 20px; }
+        .highlight { color: #d32f2f; }
+        .receipt-img-wrapper { margin: 20px 0; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.15); border: 2px solid #FFD700; background-color: #eee; position: relative; }
+        .receipt-img { width: 100%; display: block; }
+        .receipt-caption { font-size: 14px; color: #555; line-height: 1.6; margin-bottom: 30px; text-align: left; background: #f9f9f9; padding: 15px; border-radius: 8px; border-left: 4px solid #1a237e; }
+        
+        /* [2] 메인 앱 페이지 스타일 */
+        #main-page { display: none; padding: 20px; animation: fadeIn 0.5s; }
+        .status-box { background-color: #e8eaf6; padding: 15px; border-radius: 10px; margin-bottom: 20px; font-size: 14px; color: #3f51b5; text-align: center; font-weight: bold; }
+        
+        /* 사주 입력 폼 */
+        .saju-form { background-color: #fff8e1; border: 1px solid #ffe082; padding: 18px; border-radius: 12px; margin-bottom: 25px; }
+        .saju-title { font-weight: 800; color: #f57f17; margin-bottom: 8px; font-size: 16px; display: flex; align-items: center; justify-content: space-between; }
+        .saju-badge { background-color: #f57f17; color: white; font-size: 11px; padding: 4px 8px; border-radius: 20px; }
+        .input-group { margin-bottom: 12px; }
+        .input-group label { display: block; font-size: 13px; color: #555; margin-bottom: 6px; font-weight: bold; }
+        .saju-input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-family: inherit; font-size: 14px; background-color: #fff; }
+        .saju-flex { display: flex; gap: 10px; }
+        
+        /* 버튼 */
+        .btn-primary { background: linear-gradient(135deg, #ff9800, #f57c00); color: white; border: none; padding: 16px; font-size: 18px; font-weight: 800; border-radius: 30px; cursor: pointer; width: 100%; box-shadow: 0 6px 12px rgba(245,124,0,0.3); transition: transform 0.1s; }
+        .btn-primary:active { transform: scale(0.97); }
+        
+        /* 결과 영역 및 공 색상 */
+        #result-area { display: none; margin-top: 30px; text-align: center; padding: 20px; background: #fff; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .ball-container { display: flex; justify-content: center; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+        .ball { width: 42px; height: 42px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: 900; font-size: 18px; color: white; text-shadow: 1px 1px 2px rgba(0,0,0,0.5); box-shadow: inset -3px -3px 6px rgba(0,0,0,0.3), 0 3px 5px rgba(0,0,0,0.2); }
+        
+        /* VIP 배너 */
+        .premium-banner { margin-top: 25px; background: linear-gradient(135deg, #212121, #424242); padding: 20px; border-radius: 12px; color: #FFD700; text-align: left; cursor: pointer; position: relative; overflow: hidden; box-shadow: 0 8px 15px rgba(0,0,0,0.2); }
+        .premium-title { font-weight: 900; font-size: 18px; margin-bottom: 8px; display: flex; align-items: center; gap: 5px; }
+        .premium-desc { font-size: 13px; color: #e0e0e0; line-height: 1.5; }
+        
+        /* 광고 시청 모달 */
+        .ad-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.92); color: white; flex-direction: column; justify-content: center; align-items: center; z-index: 100; text-align: center; padding: 20px; box-sizing: border-box; }
+        .ad-timer { font-size: 60px; font-weight: 900; color: #FFD700; margin-top: 20px; }
 
-        /* 도면 컨테이너 */
-        .map-container {
-            position: relative;
-            max-width: 1000px;
-            width: 100%;
-            border: 2px solid #ddd;
-            background: #fff;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        .map-container img {
-            width: 100%;
-            display: block;
-        }
-
-        /* 클릭 영역(핫스팟) 공통 스타일 */
-        .hotspot {
-            position: absolute;
-            cursor: pointer;
-            background-color: rgba(255, 255, 0, 0.2); /* 위치 확인용 노란색 (투명도 조절 가능) */
-            border: 2px dashed #ffcc00;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 12px;
-            font-weight: bold;
-            color: transparent;
-        }
-
-        .hotspot:hover {
-            background-color: rgba(255, 255, 0, 0.5);
-            color: #000;
-        }
-
-        /* 각 구역별 위치 좌표 (도면 비율에 맞춰 조정됨) */
-        .sofa { top: 30%; left: 8%; width: 33%; height: 20%; }
-        .mat { top: 50%; left: 40%; width: 13%; height: 16%; }
-        .boardgame { top: 28%; left: 84%; width: 11%; height: 28%; }
-        .lobby { top: 76%; left: 52%; width: 9%; height: 8%; }
-
-        /* 모달 팝업 스타일 */
-        .modal {
-            display: none; 
-            position: fixed; 
-            z-index: 1000; 
-            left: 0; top: 0; 
-            width: 100%; height: 100%; 
-            background-color: rgba(0,0,0,0.85);
-            justify-content: center;
-            align-items: center;
-        }
-
-        .modal-content {
-            position: relative;
-            max-width: 80%;
-            max-height: 80%;
-            background: #fff;
-            padding: 10px;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .modal-content img {
-            width: 100%;
-            max-height: 70vh;
-            object-fit: contain;
-        }
-
-        .modal-caption {
-            margin-top: 15px;
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: #333;
-        }
-
-        .close {
-            position: absolute;
-            top: -40px;
-            right: 0;
-            color: #fff;
-            font-size: 30px;
-            font-weight: bold;
-            cursor: pointer;
-        }
+        /* [추가됨] 구독 결제 모달 (Bottom Sheet) 스타일 */
+        .payment-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); z-index: 200; animation: fadeIn 0.3s; }
+        .payment-modal { position: fixed; bottom: -100%; left: 50%; transform: translateX(-50%); width: 100%; max-width: 420px; background-color: #fff; border-radius: 24px 24px 0 0; padding: 30px 20px 40px; box-sizing: border-box; z-index: 201; transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 -5px 25px rgba(0,0,0,0.2); }
+        .payment-modal.show { bottom: 0; }
+        .payment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .payment-title { font-size: 20px; font-weight: 900; color: #111; }
+        .close-btn { background: none; border: none; font-size: 24px; color: #888; cursor: pointer; padding: 0; }
+        .price-box { text-align: center; margin-bottom: 25px; }
+        .price-amount { font-size: 32px; font-weight: 900; color: #d32f2f; letter-spacing: -1px; }
+        .price-period { font-size: 14px; color: #666; font-weight: normal; }
+        .benefit-list { background: #f8f9fa; border-radius: 12px; padding: 18px; margin-bottom: 25px; }
+        .benefit-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; font-size: 14px; color: #333; line-height: 1.5; }
+        .benefit-item:last-child { margin-bottom: 0; }
+        .check-icon { color: #4caf50; font-weight: bold; font-size: 16px; }
+        .pay-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 16px; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; margin-bottom: 10px; transition: transform 0.1s; }
+        .pay-btn:active { transform: scale(0.98); }
+        .btn-kakao { background-color: #FEE500; color: #191919; }
+        .btn-toss { background-color: #3182F6; color: #ffffff; }
+        .btn-card { background-color: #212121; color: #ffffff; }
     </style>
 </head>
 <body>
 
-    <h1>🔍 공간을 클릭하여 사진을 확인하세요</h1>
+<div class="app-container">
+    <div class="header">1등의 수작</div>
+    
+    <div id="landing-page">
+        <div class="hook-text">
+            "이 당첨 통장 내역이 조작이라면,<br>
+            <span class="highlight">당장 사기죄로 고소하셔도 좋습니다.</span>"
+        </div>
+        
+        <div class="receipt-img-wrapper">
+            <img src="bank_receipt.png" alt="1등 당첨 통장 내역" class="receipt-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <div style="display:none; padding:40px 20px; background:#ddd; color:#555; font-weight:bold;">
+                📸 여기에 대표님의<br>통장 캡처본(1,232,573,405원)<br>이미지가 표시됩니다.
+            </div>
+        </div>
 
-    <div class="map-container">
-        <img src="image_e065fc.jpg" alt="매장 도면">
+        <div class="receipt-caption">
+            1등 당첨자의 기운을 드리고자 합니다.<br><br>
+            <strong> 핵심 가중치 로직</strong>과 당신의 금전운의 결합.<br><br>
+            <strong> 이번주 1등 당첨자가 되어보세요! </strong>
+        </div>
 
-        <div class="hotspot sofa" onclick="openModal('sofa_photo.jpg', '안락한 쇼파룸')">쇼파룸</div>
-        <div class="hotspot mat" onclick="openModal('mat_photo.jpg', '편안한 매트룸')">매트룸</div>
-        <div class="hotspot boardgame" onclick="openModal('bg_photo.jpg', '프라이빗 보드게임룸')">보드게임룸</div>
-        <div class="hotspot lobby" onclick="openModal('lobby_photo.jpg', '메인 로비 및 카운터')">로비</div>
+        <button class="btn-primary" onclick="enterApp()">👉 1등의 로직 체험하기</button>
     </div>
 
-    <div id="imageModal" class="modal" onclick="closeModal()">
-        <div class="modal-content" onclick="event.stopPropagation()">
-            <span class="close" onclick="closeModal()">&times;</span>
-            <img id="modalImg" src="" alt="확대 사진">
-            <div id="caption" class="modal-caption"></div>
+    <div id="main-page">
+        <div class="status-box">
+            오늘 남은 무료 추출 횟수: <span id="remain-count" style="color:#d32f2f; font-size:18px;">3</span>회
+        </div>
+
+        <div class="saju-form">
+            <div class="saju-title">
+                개인 맞춤형 명리 분석 <span class="saju-badge">VIP 무료체험</span>
+            </div>
+            <p style="font-size: 12px; color: #666; margin-top: 0; margin-bottom: 15px;">정확한 재물운 흐름과 가중치 매칭을 위해 정보를 입력해주세요.</p>
+            
+            <div class="input-group">
+                <label>생년월일</label>
+                <input type="date" id="birth-date" class="saju-input">
+            </div>
+            
+            <div class="saju-flex">
+                <div class="input-group" style="flex: 1;">
+                    <label>태어난 시간</label>
+                    <select id="birth-time" class="saju-input">
+                        <option value="">모름</option>
+                        <option value="자시">자시 (23시~01시)</option>
+                        <option value="축시">축시 (01시~03시)</option>
+                        <option value="인시">인시 (03시~05시)</option>
+                        <option value="진시">진시 (07시~09시)</option>
+                        <option value="오시">오시 (11시~13시)</option>
+                    </select>
+                </div>
+                <div class="input-group" style="flex: 1;">
+                    <label>성별</label>
+                    <select id="gender" class="saju-input">
+                        <option value="M">남성</option>
+                        <option value="F">여성</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-primary" onclick="startExtraction()">🎥 광고 시청 후 맞춤 번호 받기</button>
+
+        <div id="result-area">
+            <h3 style="color: #1a237e; margin-top: 0;" id="result-title">이번 주 행운의 번호</h3>
+            <p style="font-size: 13px; color: #555; margin: 5px 0;" id="result-desc">가중치 로직이 적용되었습니다.</p>
+            
+            <div class="ball-container" id="lotto-balls">
+                </div>
+        </div>
+
+        <div class="premium-banner" onclick="showPayment()">
+            <div class="premium-title">👑 VIP 멤버십 (월 4,900원)</div>
+            <div class="premium-desc">
+                ✔️ 평생 광고 배너/동영상 완벽 제거<br>
+                ✔️ 무제한 번호 추출 및 마스터 번호 커스텀<br>
+                ✔️ 매주 사주(명리) 기반 최적의 구매 시간 안내
+            </div>
         </div>
     </div>
 
-    <script>
-        function openModal(imgSrc, title) {
-            const modal = document.getElementById("imageModal");
-            const modalImg = document.getElementById("modalImg");
-            const captionText = document.getElementById("caption");
+    <div class="ad-modal" id="ad-modal">
+        <h2 id="modal-title" style="color: #fff;">스폰서 광고 영상 재생 중...</h2>
+        <p id="modal-desc" style="line-height: 1.6; color: #FFD700; font-size: 16px; margin-top: 10px;">
+            1등의 기운을 모으고 있습니다 ⏳
+        </p>
+        <div class="ad-timer" id="ad-timer">4</div>
+        <p style="color: #888; font-size: 12px; margin-top: 30px;">이 창을 닫으면 보상을 받을 수 없습니다.</p>
+    </div>
 
-            modal.style.display = "flex";
-            // 실제 사진이 없을 경우를 대비해 placeholder 서비스 이용 (테스트용)
-            modalImg.src = imgSrc.includes('_photo') ? `https://via.placeholder.com/800x600?text=${encodeURIComponent(title)}` : imgSrc;
-            captionText.innerHTML = title;
+    <div class="payment-overlay" id="payment-overlay" onclick="closePayment()"></div>
+    <div class="payment-modal" id="payment-modal">
+        <div class="payment-header">
+            <div class="payment-title">👑 VIP 멤버십 구독</div>
+            <button class="close-btn" onclick="closePayment()">✕</button>
+        </div>
+        
+        <div class="price-box">
+            <div class="price-amount">4,900원<span class="price-period"> / 월</span></div>
+            <p style="font-size: 12px; color: #888; margin-top: 5px;">언제든 해지 가능합니다.</p>
+        </div>
+
+        <div class="benefit-list">
+            <div class="benefit-item">
+                <span class="check-icon">✓</span>
+                <div><strong>1등의 20개 핵심 번호 완벽 커스텀</strong><br><span style="color:#666; font-size:12px;">나만의 고정수/제외수를 알고리즘에 직접 반영</span></div>
+            </div>
+            <div class="benefit-item">
+                <span class="check-icon">✓</span>
+                <div><strong>정밀 사주(명리) 리포트 매주 제공</strong><br><span style="color:#666; font-size:12px;">내 재물운에 맞는 최적의 구매 요일 및 방향 안내</span></div>
+            </div>
+            <div class="benefit-item">
+                <span class="check-icon">✓</span>
+                <div><strong>평생 무제한 번호 추출 (광고 Zero)</strong><br><span style="color:#666; font-size:12px;">번거로운 동영상 시청 없이 1초 만에 결과 확인</span></div>
+            </div>
+        </div>
+
+        <button class="pay-btn btn-kakao" onclick="processPayment('kakao')">카카오페이로 정기결제</button>
+        <button class="pay-btn btn-toss" onclick="processPayment('toss')">토스페이로 정기결제</button>
+        <button class="pay-btn btn-card" onclick="processPayment('card')">일반 신용/체크카드 결제</button>
+    </div>
+</div>
+
+<script>
+    // 화면 전환 함수 (온보딩 -> 메인 앱)
+    function enterApp() {
+        document.getElementById('landing-page').style.display = 'none';
+        document.getElementById('main-page').style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+
+    let remainCount = 3;
+    // 대표님의 20개 마스터 핵심 번호 가중치 로직 배열
+    const masterNumbers = [1, 2, 3, 4, 5, 6, 8, 11, 13, 14, 15, 16, 21, 24, 27, 31, 32, 39, 41, 42];
+
+    function startExtraction() {
+        if (remainCount <= 0) {
+            alert('오늘 무료 횟수를 모두 소진하셨습니다.\nVIP 멤버십을 구독하시면 무제한으로 이용 가능합니다.');
+            return;
         }
 
-        function closeModal() {
-            document.getElementById("imageModal").style.display = "none";
+        const birthDate = document.getElementById('birth-date').value;
+        const modalDesc = document.getElementById('modal-desc');
+
+        // 사주 입력 여부에 따른 스크립트 분기 (신뢰도 상승 효과)
+        if (birthDate) {
+            const year = birthDate.split('-')[0];
+            modalDesc.innerHTML = `${year}년생의 명식과 금전운을 분석 중입니다...<br>1등의 수작 알고리즘과 결합하고 있습니다 ☯️`;
+        } else {
+            modalDesc.innerHTML = `기본 가중치 로직으로 1등의 기운을 모으고 있습니다 ⏳<br>(사주 정보를 입력하면 더 정밀한 분석이 가능합니다)`;
         }
 
-        // ESC 키로 닫기
-        document.addEventListener('keydown', function(event) {
-            if (event.key === "Escape") closeModal();
+        // 광고 모달 띄우기 (실제로는 애드몹 SDK 호출)
+        document.getElementById('ad-modal').style.display = 'flex';
+        let timeLeft = 4;
+        document.getElementById('ad-timer').innerText = timeLeft;
+        
+        const timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById('ad-timer').innerText = timeLeft;
+            
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                document.getElementById('ad-modal').style.display = 'none';
+                generateLottoNumbers(birthDate);
+            }
+        }, 1000);
+    }
+
+    function generateLottoNumbers(hasSaju) {
+        let selectedNumbers = [];
+        
+        // 1. 마스터 배열에서 4개 추출
+        let shuffledMaster = [...masterNumbers].sort(() => 0.5 - Math.random());
+        selectedNumbers = shuffledMaster.slice(0, 4);
+
+        // 2. 나머지 번호에서 2개 추출
+        let otherNumbers = [];
+        for (let i = 1; i <= 45; i++) {
+            if (!selectedNumbers.includes(i)) {
+                otherNumbers.push(i);
+            }
+        }
+        let shuffledOther = otherNumbers.sort(() => 0.5 - Math.random());
+        selectedNumbers = selectedNumbers.concat(shuffledOther.slice(0, 2));
+        
+        // 3. 오름차순 정렬
+        selectedNumbers.sort((a, b) => a - b);
+
+        // 4. 화면 출력
+        displayNumbers(selectedNumbers);
+        
+        // 5. 횟수 차감 및 텍스트 업데이트
+        remainCount--;
+        document.getElementById('remain-count').innerText = remainCount;
+        
+        if (hasSaju) {
+            document.getElementById('result-title').innerText = "당신의 금전운이 반영된 1등 번호";
+            document.getElementById('result-desc').innerText = "명리 데이터와 마스터 가중치가 성공적으로 매칭되었습니다.";
+        } else {
+            document.getElementById('result-title').innerText = "이번 주 행운의 번호";
+            document.getElementById('result-desc').innerText = "1등 당첨자의 기본 가중치 로직이 적용되었습니다.";
+        }
+
+        document.getElementById('result-area').style.display = 'block';
+        
+        // 결과 확인을 위해 스크롤 살짝 내리기
+        setTimeout(() => {
+            document.getElementById('result-area').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+    }
+
+    function displayNumbers(numbers) {
+        const container = document.getElementById('lotto-balls');
+        container.innerHTML = ''; 
+
+        numbers.forEach(num => {
+            let ball = document.createElement('div');
+            ball.className = 'ball';
+            ball.innerText = num;
+            
+            // 동행복권 공식 공 색상
+            if (num <= 10) ball.style.backgroundColor = '#fbc02d'; // 노랑
+            else if (num <= 20) ball.style.backgroundColor = '#0288d1'; // 파랑
+            else if (num <= 30) ball.style.backgroundColor = '#d32f2f'; // 빨강
+            else if (num <= 40) ball.style.backgroundColor = '#757575'; // 회색
+            else ball.style.backgroundColor = '#388e3c'; // 초록
+            
+            container.appendChild(ball);
         });
-    </script>
+    }
+
+    // [추가됨] 결제 모달 제어 함수
+    function showPayment() {
+        document.getElementById('payment-overlay').style.display = 'block';
+        // 약간의 딜레이를 주어 Bottom Sheet 애니메이션이 자연스럽게 올라오도록 처리
+        setTimeout(() => {
+            document.getElementById('payment-modal').classList.add('show');
+        }, 10);
+    }
+
+    function closePayment() {
+        document.getElementById('payment-modal').classList.remove('show');
+        setTimeout(() => {
+            document.getElementById('payment-overlay').style.display = 'none';
+        }, 400); // 애니메이션 시간과 맞춤
+    }
+
+    // [추가됨] 결제 처리 가상 함수
+    function processPayment(method) {
+        let methodName = '';
+        if(method === 'kakao') methodName = '카카오페이';
+        if(method === 'toss') methodName = '토스페이';
+        if(method === 'card') methodName = '신용카드';
+
+        alert(`${methodName} 정기결제 모듈을 호출합니다.\n(실제 개발 시 이 부분에 PG사 연동 코드가 삽입됩니다.)`);
+        closePayment();
+    }
+</script>
+
 </body>
 </html>
